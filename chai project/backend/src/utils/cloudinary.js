@@ -1,5 +1,4 @@
 import {v2 as cloudinary} from 'cloudinary';
-import { response } from 'express';
 import fs from 'fs';
 
 cloudinary.config({ 
@@ -15,14 +14,19 @@ const uploadOnCloudinary = async (localFilePath)=>{
       } 
 
       //upload file on cloudinary
-      await cloudinary.uploader.upload(localFilePath,{
+      const result = await cloudinary.uploader.upload(localFilePath,{
         resource_type:"auto"
       })
 
       //file has uploaded succesfully
-      console.log('File has been uploadedon cloudinary',result.secure_url);
+      console.log('File has been uploaded on cloudinary',result.secure_url);
+      fs.unlinkSync(localFilePath)
+      return result
     } catch (error) {
-        fs.unlinkSync(localFilePath)//remove the localy saved tepmorary file as the upload operation got failed
+        console.log("Cloudinary upload error:", error)
+        if(fs.existsSync(localFilePath)){
+          fs.unlinkSync(localFilePath)//remove the localy saved tepmorary file as the upload operation got failed
+        }
         return null;
     }
 }

@@ -42,18 +42,15 @@ const userSchema= new mongoose.Schema(
             type:String,
             required:[true,"Password is required"]
         },
-        refreshtokens:{
+        refreshToken:{
             type:String
         }
         
-    },{timpestamps:true})
+    },{timestamps:true})
 
-userSchema.pre("save",async function (req,res,next){
-    if(this.isModified("password")) return next();
-
-    this.password = bcrypt.hash(this.password,10)
-    next()
-
+userSchema.pre("save", async function () {
+    if (!this.isModified("password")) return;
+    this.password = await bcrypt.hash(this.password, 10);
 })
 
 userSchema.methods.ispasswordCorrect = async function(password){
